@@ -14,7 +14,6 @@ import {
   nextLargerRadius,
   postingCountHeading,
   referenceAfterSearch,
-  referenceLabel,
   type BoardReference,
   type BoardView,
 } from "@/lib/nearby";
@@ -49,6 +48,10 @@ import { geolocationAlreadyGranted } from "@/lib/geoPermission";
 const BERKELEY = { lat: 37.8715, lng: -122.273 };
 const LOCAL_ZOOM = 15; // street level
 const TOWN_ZOOM = 13;
+// First-visit camera: the whole world, not a default town. The map zooms to the
+// viewer only once they allow location (automatically when already granted, or
+// via "Use my location"). A denied/unavailable fix keeps this world view.
+const WORLD_START: { center: [number, number]; zoom: number } = { center: [0, 20], zoom: 1 };
 
 // Free OSM raster tiles with the darker-tan local backdrop (location-rules.md).
 const STYLE: maplibregl.StyleSpecification = {
@@ -340,16 +343,23 @@ export function HomeMap({
     }
     if (storedRadius !== null) setRadiusMiles(storedRadius);
 
-    const start = saved ?? homePoint ?? BERKELEY;
-    const startZoom = saved?.zoom ?? TOWN_ZOOM;
+    // A saved centre or the signed-in alert home opens the map there; a
+    // first-time visitor with neither opens on the world view and is only
+    // zoomed in once they allow location.
+    const start = saved ?? homePoint;
+    const startCenter: [number, number] = start ? [start.lng, start.lat] : WORLD_START.center;
+    const startZoom = saved?.zoom ?? (start ? TOWN_ZOOM : WORLD_START.zoom);
 
     const map = new (maplibre().Map)({
       container: containerRef.current,
       style: STYLE,
-      center: [start.lng, start.lat],
+      center: startCenter,
       zoom: startZoom,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // Scroll-wheel zoom is off (page scrolls normally); drag-pan and the +/-
+    // buttons stay on.
+    map.scrollZoom.disable();
     mapRef.current = map;
     map.once("load", () => setMapReady(true));
 
@@ -426,7 +436,12 @@ export function HomeMap({
     if (!map) return;
     explicitReferenceRef.current = true;
 
-    const keepMessage = () => `Couldn't get your location. Still showing ${referenceLabel(referenceRef.current)}.`;
+    // On deny/unavailable/timeout: a clear message, the map is left where it is
+    // (the world view on a first visit), and no pin is ever added for the
+    // viewer. The viewer dot, when location succeeds, is a browser-only navy dot
+    // that is never sent to the server or saved as a posting.
+    const keepMessage = () =>
+      "Couldn't get your location. Location is unavailable or permission was denied. Search a town or city instead.";
 
     if (!("geolocation" in navigator)) {
       setLocationNote(keepMessage());

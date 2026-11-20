@@ -49,7 +49,7 @@ export default async function FriendsPage() {
         </CorkBand>
 
         {!viewer ? (
-          <SignInToTakePart action="add friends and see their plans" />
+          <SignInToTakePart action="add friends" />
         ) : loadError ? (
           <div role="alert" className="rounded-card border-2 border-dark-red bg-white p-4">
             <p className="font-bold text-ink">Your friends couldn&apos;t load.</p>

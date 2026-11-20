@@ -39,6 +39,9 @@ function body(draft: LocationDraft) {
   return {
     title: "Fixture posting",
     categorySlug: CATEGORIES[0].slug,
+    // CATEGORIES[0] (music) is an event kind, which now requires a date.
+    // A future date keeps these location-scenario publishes valid.
+    eventDate: "2025-06-01",
     expiry: "1w",
     location: publishableLocation(draft),
   };
