@@ -169,10 +169,27 @@ describe("Property 12: Event categories are unchanged", () => {
     },
     { requiredKeys: ["location"] },
   );
-  it("**Validates: Requirements 8.7** publish matches the pre-feature validator, outcome and message", () => {
+  const REQUIRED_DATE_MSG = "An event date is required. Add the date this takes place.";
+  // A blank event date (none supplied). A non-empty but malformed date is a
+  // separate "must be YYYY-MM-DD" error that both validators report the same.
+  const eventDateBlank = (input: Record<string, unknown>) =>
+    input.eventDate == null || input.eventDate === "";
+
+  it("**Validates: Requirements 8.7** publish matches the pre-feature validator except that a blank event date is now rejected", () => {
     fc.assert(
       fc.property(inputArb, nowArb, (input, now) => {
-        expect(withoutPrecision(validatePostingInput(input, now))).toEqual(baselinePublish(toBaseline(input), now));
+        const got = withoutPrecision(validatePostingInput(input as Record<string, unknown>, now));
+        const baseline = baselinePublish(toBaseline(input as Record<string, unknown>), now);
+        // The one intended divergence: an event with a blank date, which the
+        // new validator rejects with the required-date message as soon as it
+        // reaches the event branch (so it can preempt the old end-field/past
+        // errors the baseline reported). This fires only when the new result IS
+        // that rejection; every other case still matches the baseline exactly.
+        if (!got.ok && got.error === REQUIRED_DATE_MSG) {
+          expect(eventDateBlank(input as Record<string, unknown>)).toBe(true);
+        } else {
+          expect(got).toEqual(baseline);
+        }
       }),
       { numRuns: 500 },
     );

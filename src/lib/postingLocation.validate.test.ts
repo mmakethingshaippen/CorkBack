@@ -19,6 +19,10 @@ const body = (slug: string, extra: Record<string, unknown> = {}) => ({
   categorySlug: slug,
   expiry: EXPIRY_PRESETS[0],
   placeLabel: "Somewhere",
+  // Event-kind categories require a date; give them a valid future one so these
+  // location-focused tests exercise the location rule, not the date rule.
+  // Listings and Community keep their optional-date behaviour (no date added).
+  ...(categoryKind(slug) === "event" && !("eventDate" in extra) ? { eventDate: "2030-07-01" } : {}),
   ...extra,
 });
 const loc = (over: Record<string, unknown> = {}) => ({

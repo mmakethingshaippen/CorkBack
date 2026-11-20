@@ -131,6 +131,11 @@ export function ReviewForm() {
 
   async function publish(e: React.FormEvent) {
     e.preventDefault();
+    if (!spec.eventDateOptional && !eventDate) {
+      setStatus("An event date is required. Add the date this takes place.");
+      document.getElementById("eventDate")?.focus();
+      return;
+    }
     if (needsDateConfirmation && !dateConfirmed) {
       setStatus("Confirm the full event date, including the year, before publishing.");
       document.getElementById("dateConfirmed")?.focus();

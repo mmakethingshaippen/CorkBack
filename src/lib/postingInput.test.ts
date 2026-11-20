@@ -12,16 +12,31 @@ const loc = (p: { lat: number; lng: number }, precision = "exact") => ({
   confirmed: true,
   precision,
 });
+// CATEGORIES[0] is "music", an event-kind category, so a minimal valid body now
+// carries a future event date (events require one; see the required-date tests).
 const base = () => ({
   title: "Jumble sale",
   categorySlug: CATEGORIES[0].slug,
   expiry: "1w",
+  eventDate: "2025-06-01",
   location: loc(real),
 });
 
 describe("validatePostingInput", () => {
   it("accepts a minimal valid body", () => {
     expect(validatePostingInput(base(), now).ok).toBe(true);
+  });
+
+  it("requires an event date for event-kind categories, but not for listings or Community", () => {
+    const { eventDate: _d, ...noDate } = base();
+    // Event-kind category (music): a date is required.
+    const ev = validatePostingInput(noDate, now);
+    expect(ev.ok).toBe(false);
+    expect(!ev.ok && ev.error).toMatch(/event date is required/i);
+    // Listing (sale) uses a deadline, not an event date: no date is fine.
+    expect(validatePostingInput({ ...noDate, categorySlug: "sale" }, now).ok).toBe(true);
+    // Community is event-optional: a general notice with no date is fine.
+    expect(validatePostingInput({ ...noDate, categorySlug: "community" }, now).ok).toBe(true);
   });
 
   it("requires exactly one valid category", () => {
@@ -69,7 +84,11 @@ describe("validatePostingInput", () => {
     // 2026-11-17 03:00 UTC = 2026-11-16 19:00 in California.
     const at = new Date("2026-11-17T03:00:00Z");
     const berkeley = { lat: 37.8716, lng: -122.2727 };
-    const ev = (over: Record<string, unknown>) => ({ ...base(), location: loc(berkeley), ...over });
+    // Start from base() without its date so each case sets the date it tests.
+    const ev = (over: Record<string, unknown>) => {
+      const { eventDate: _d, ...rest } = base();
+      return { ...rest, location: loc(berkeley), ...over };
+    };
 
     it("rejects a past event date", () => {
       const r = validatePostingInput(ev({ eventDate: "2024-11-16" }), at);

@@ -1,7 +1,7 @@
 import { CATEGORIES } from "./categories";
 import { EXPIRY_PRESETS, computeExpiresAt, type ExpiryPreset } from "./domain";
 import { FALLBACK_TIME_ZONE, eventEnd, isClockTime, isIsoDate, localDate, timeZoneForPin } from "./lifecycle";
-import { categoryKind } from "./postingKinds";
+import { categoryKind, fieldSpec } from "./postingKinds";
 
 const isBlank = (v: unknown) => v == null || v === "";
 
@@ -171,6 +171,13 @@ export function validatePostingInput(b: unknown, now: Date): ValidationResult {
       return { ok: false, error: "Event date must be YYYY-MM-DD." };
     }
     eventDate = r.eventDate;
+  }
+
+  // A date is required for event-kind categories (Community notices and
+  // listings keep their optional-date rules). New postings may not publish
+  // without the date their category needs.
+  if (!fieldSpec(category.slug).eventDateOptional && !eventDate) {
+    return { ok: false, error: "An event date is required. Add the date this takes place." };
   }
 
   // A scanned date whose year was not printed must be confirmed by the poster.

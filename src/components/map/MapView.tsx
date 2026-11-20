@@ -91,6 +91,9 @@ export function MapView({
       renderWorldCopies: false,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // Scroll-wheel zoom is off so the page scrolls normally over the map; click
+    // and drag to pan and the +/- buttons to zoom stay on.
+    map.scrollZoom.disable();
     mapRef.current = map;
     const markers = markersRef.current;
 
