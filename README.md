@@ -6,8 +6,7 @@ CorkBack turns a photo of a paper flyer into a structured posting pinned on a pu
 
 ## Status
 
-Stage 0 complete: project skeleton, `.kiro` governance (specs, steering, hooks), build logs, license.
-Stage 1 in review: the core-loop spec (requirements → design → tasks). No application features are built yet.
+CorkBack is live at https://corkback.vercel.app. Anyone can browse postings on the map with no account. An account with email only is required to post, reply, or set up alerts. The build covers the core loop, alerts, messaging, and promoted postings. Design in Figma existed before the contest window. App code was built inside the window with Kiro. See .kiro for specs, steering docs, and hooks. See KIRO_USAGE_LOG.md for the running record of Kiro features used, and BUILD_LOG.md for build history.
 
 ## Stack
 
