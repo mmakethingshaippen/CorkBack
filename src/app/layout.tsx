@@ -12,6 +12,7 @@ const kalam = Kalam({
 });
 
 export const metadata: Metadata = {
+  verification: { google: "VHTe3Y5nSE-SGeVhJJpzyr3XU1n--5zy5_XIzPd4s1k" },
   title: "CorkBack",
   description: "A civic board, not a social dashboard. Paper flyers, posted locally.",
 };
